@@ -48,7 +48,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:var(--c1)}
 </style>
 <div class="wrap">
-<div class="banner"><b>MOCK DATA — not real survey results.</b> 247 fabricated respondents generated in your browser from a fixed random seed to demonstrate layout, KPIs and the questions the survey can answer. Nothing here comes from Directus.</div>
+<div class="banner"><b>MOCK DATA — not real survey results.</b> 247 fabricated respondents generated in your browser from a fixed random seed to demonstrate layout, KPIs and the questions the survey can answer. Nothing here comes from Directus. The new questions (born in, identity, religion, reason for moving) are already in the real survey.</div>
 <h1>LocalRater · UK Turkish Community Census 2026 <span class="tag hi">MOCKUP</span></h1>
 <p class="sub">Public results dashboard (aggregates only, groups with n&lt;5 are suppressed). Use the filters to see how every chart recomputes.</p>
 
@@ -90,7 +90,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}
 <p class="sub">What each of the 23 categories can answer, with the question types used and a researcher rating of analytical value.</p>
 <div class="card scroll" id="cov"></div>
 
-<h2>10 · Researcher review: what to fix before fielding</h2>
+<h2>10 · Researcher review: what was fixed</h2><p class="sub">Status after applying the review to the real questionnaire (108 questions now). Honest correction: the original income, housing and insurance bands were mostly clean; the real problems were ambiguous band labels and a 7–10 / 10+ overlap in years in the UK.</p>
 <div class="card rev" id="review"></div>
 <p class="small" style="margin-top:20px">Mockup only. Once you approve the design and questions, the next step is the same dashboard computed live from <code>lr_answers</code> through the server's aggregation endpoints.</p>
 </div>
@@ -131,7 +131,11 @@ for(let i=0;i<247;i++){
   const stayAdj=(st<=0&&y<=1)?pick(["Stay","Undecided","Return to Türkiye","Move elsewhere"],[.4,.3,.15,.15]):stay;
   const ai=pick(["Daily","Weekly","Rarely","Never"],age<=1?[.55,.28,.1,.07]:age==2?[.35,.3,.2,.15]:[.15,.25,.3,.3]);
   const emerg=fin>=4?"Yes easily":fin==3?pick(["Yes easily","With difficulty"],[.5,.5]):pick(["With difficulty","No"],[.5,.5]);
-  D.push({done:R()<.68,age:AGE[age],ageI:age,yrs:YRS[y],yrsI:y,city,status:STATUS[st][0],sector,inc:INC[inc],incI:inc,kids,housing:hs,adapt,fin,ncm,belong,wb,lonely,disc,nhs,safe,areaN,stay:stayAdj,ai,emerg,
+  const bornIn=y>=4&&R()<.12?"UK":pick(["Türkiye","Cyprus","UK","Other"],y<=2?[.85,.07,.02,.06]:[.7,.1,.14,.06]);
+  const ethnic=pick(["Turkish","Kurdish","Turkish Cypriot","Other Türkiye-origin","Prefer not to say"],[.62,.14,.1,.06,.08]);
+  const relig=pick(["Muslim (Sunni)","Alevi","No religion","Other","Prefer not to say"],[.4,.1,.3,.08,.12]);
+  const reason=bornIn=="UK"?null:pick(["Work","Study","Family / partner","Asylum","Other"],[.4,.25,.25,.05,.05]);
+  D.push({bornIn,ethnic,relig,reason,done:R()<.68,age:AGE[age],ageI:age,yrs:YRS[y],yrsI:y,city,status:STATUS[st][0],sector,inc:INC[inc],incI:inc,kids,housing:hs,adapt,fin,ncm,belong,wb,lonely,disc,nhs,safe,areaN,stay:stayAdj,ai,emerg,
     gender:pick(["Woman","Man","Other / PNTS"],[.5,.47,.03]),
     gp:R()<(.82+y*.03),eng:pick(["Basic","Intermediate","Advanced","Fluent"],y<=1?[.15,.4,.3,.15]:[.03,.2,.4,.37]),
     grocery:pick(["Tesco","Sainsbury's","Aldi/Lidl","Turkish market","Asda/Morrisons"],[.28,.2,.22,.12,.18]),
@@ -213,7 +217,7 @@ function render(){
    ix('Community vitality index','events · volunteering · pride · channels',[r=>N100(r.pride),r=>({Regularly:100,Occasionally:55,No:10}[r.volunteer]),r=>r.turkMkt=="Weekly"?100:r.turkMkt=="Monthly"?60:20],'civic-trust, community-media');
   el('demo').innerHTML=
    bars('Age band',a,r=>r.age,AGE,'age_band')+bars('Years in the UK',a,r=>r.yrs,YRS,'years_in_country')+bars('Immigration status',a,r=>r.status,STATUS.map(x=>x[0]),'immigration_status','UK-only module')+
-   bars('Gender',a,r=>r.gender,null,'gender')+bars('City',a,r=>r.city,null,'city','Top cities by respondents')+bars('Household income band',a,r=>r.inc,INC,'income_band');
+   bars('Gender',a,r=>r.gender,null,'gender')+bars('Born in',a,r=>r.bornIn,null,'born_in','NEW question')+bars('Identity (primary)',a,r=>r.ethnic,null,'ethnic_identity','NEW · optional, with prefer-not-to-say')+bars('Religion / belief',a,r=>r.relig,null,'religion','NEW · optional')+bars('Main reason for moving',a.filter(r=>r.reason),r=>r.reason,null,'migration_reason','NEW · asked only if not born in UK')+bars('City',a,r=>r.city,null,'city','Top cities by respondents')+bars('Household income band',a,r=>r.inc,INC,'income_band');
   el('life').innerHTML=
    likertCard('Adaptation & safety',[['I feel adapted to UK life',a.map(r=>r.adapt)],['I feel safe in my area at night',a.map(r=>r.safe)],['NHS services satisfy me',a.map(r=>r.nhs)]],'adaptation · area_safety_night · nhs_satisfaction')+
    bars('English level',a,r=>r.eng,["Basic","Intermediate","Advanced","Fluent"],'english_level')+
@@ -248,7 +252,7 @@ function render(){
 }
 // ---------- crosstab ----------
 const OUTS={"Could cover £500":r=>r.emerg=="Yes easily","Feel they belong":r=>r.belong>=4,"Plan to stay":r=>r.stay=="Stay","Faced discrimination":r=>r.disc!="No","Often lonely":r=>r.lonely=="Often","Daily AI use":r=>r.ai=="Daily","Working below qualification":r=>r.over!="No","Mentally well":r=>r.wb>=4,"Own a home":r=>r.housing.startsWith("Own")};
-const GRPS={"Years in UK":r=>r.yrs,"Age band":r=>r.age,"Immigration status":r=>r.status,"Income band":r=>r.inc,"Sector":r=>r.sector,"Has children":r=>r.kids?"Children":"No children","Gender":r=>r.gender,"City":r=>r.city};
+const GRPS={"Years in UK":r=>r.yrs,"Age band":r=>r.age,"Immigration status":r=>r.status,"Income band":r=>r.inc,"Sector":r=>r.sector,"Has children":r=>r.kids?"Children":"No children","Gender":r=>r.gender,"Born in":r=>r.bornIn,"Identity":r=>r.ethnic,"Religion":r=>r.relig,"City":r=>r.city};
 const ORD={"Years in UK":YRS,"Age band":AGE,"Income band":INC,"Immigration status":STATUS.map(x=>x[0])};
 function xtab(){
   const a=rows(),o=OUTS[el('xo').value],g=GRPS[el('xg').value],gk=el('xg').value;
@@ -287,28 +291,25 @@ const COV=[
 ["Online services (UK)","3","single, multi, nps","Fintech and delivery market share","ok","Bank list needs periodic refresh"]];
 el('cov').innerHTML=`<table><tr><th>Category</th><th class="num">Qs</th><th>Types</th><th>Answers</th><th>Value</th><th>Researcher note</th></tr>`+COV.map(c=>`<tr><td>${c[0]}</td><td class="num">${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td><span class="tag ${c[4]}">${c[4]=="hi"?"high":"medium"}</span></td><td>${c[5]}</td></tr>`).join('')+`</table>`;
 el('review').innerHTML=`
-<details open><summary>A · Missing variables a researcher would expect</summary><ul>
-<li><b>Born in UK vs. Türkiye</b>, and generation (1st / 1.5 / 2nd) — essential for integration analysis.</li>
-<li><b>Ethnic / religious self-identification</b> (Turkish, Kurdish, Turkish Cypriot, other) — the community is not homogeneous; optional with “prefer not to say”.</li>
-<li><b>Region/borough</b> instead of only city — Greater London is one “city” here but most of the sample.</li>
-<li><b>Reason for migration</b> (work, study, family, asylum), arrival year as number.</li></ul></details>
-<details><summary>B · Option design issues</summary><ul>
-<li>Overlapping or open-ended bands (income, housing cost, years in UK) — make mutually exclusive and exhaustive.</li>
-<li>Multi-select “None of the above” must be exclusive; singles need <b>Prefer not to say</b> / <b>Don't know</b> to avoid forced answers and bias.</li>
-<li>Likert direction mixes positive and negative statements (e.g. visa cost burden vs. adaptation) — reverse-code explicitly in the index definitions.</li></ul></details>
-<details><summary>C · Question type misuse</summary><ul>
-<li>Several 0–10 “NPS” items (area, pride, visa process, digital satisfaction) are satisfaction scales. Show mean + distribution, do not call it NPS.</li>
-<li>Free text (open_text) is collected but never public — add a moderated word-cloud / theme pipeline if you want it surfaced.</li>
-<li>Ranking and matrix answers need dedicated charts (mean rank, diverging bars); currently only simple aggregation exists.</li></ul></details>
-<details><summary>D · Analysis &amp; ethics</summary><ul>
-<li><b>Non-probability sample</b> — publish with a clear “community survey, not representative” label; consider post-stratifying on age, city, years-in-UK if you get an ONS benchmark.</li>
-<li><b>Small cells</b> — n&lt;5 suppression is right; add n&lt;10 “indicative only” shading for crosstabs.</li>
-<li><b>Conditional questions</b> (children, pets, visa) need correct denominators — always report “% of those asked”.</li>
-<li>Duplicate protection is weak (anonymous token); watch for ballot stuffing through the IP-hash rate limit and add outlier checks.</li></ul></details>
+<details open><summary>A · Missing variables <span class="tag ok">applied</span></summary><ul>
+<li><b>Born in</b> and <b>reason for moving</b> (asked only if not born in the UK) added to Demographics.</li>
+<li><b>Identity</b> (multi-select, includes Kurdish, Turkish Cypriot, other Türkiye-origin) and <b>religion / belief</b> added, both optional with “prefer not to say” — you may prefer to drop religion.</li>
+<li><b>UK region</b> and <b>London borough</b> (asked only for London) added to City / Area.</li>
+<li>Also added: Turkish at home, monthly grocery spend, ILR / citizenship barriers.</li></ul></details>
+<details open><summary>B · Option design <span class="tag ok">applied</span></summary><ul>
+<li>Band labels now unambiguous (“£25,000–£39,999”, “£800–£1,199”); years-in-UK “10” overlap fixed (“More than 10 years”). Stored values unchanged, so existing answers stay valid.</li>
+<li><b>Prefer not to say</b> added to age, loneliness, discrimination, savings, remittances, immigration status, accent bias, identity, insurance cost; “Don't know” added to pension.</li>
+<li>“None / Don't know / Prefer not to say” are now <b>exclusive</b> in multi-select questions (a client change — takes effect after the next deploy).</li>
+<li>Likert statements that are negatively worded are tagged <code>reverse_scored</code> in their config, so indices can reverse them.</li></ul></details>
+<details><summary>C · Question types <span class="tag hi">partly</span></summary><ul>
+<li>The four 0–10 “NPS” items keep the slider UI but are tagged <code>report_as: mean_distribution</code>; the dashboard shows mean + distribution.</li>
+<li>Not done: moderated free-text themes, dedicated ranking charts, validated scales (WEMWBS-7 / UCLA-3) — these need wording decisions from you.</li></ul></details>
+<details><summary>D · Analysis &amp; ethics <span class="tag hi">dashboard-side</span></summary><ul>
+<li>Community, non-representative sample label, n&lt;5 suppression, children-only denominators and duplicate-submission checks belong in the live dashboard; to be built when you approve the design.</li></ul></details>
 <details><summary>E · Suggested KPIs for the annual report</summary><ul>
-<li>Respondents, completion rate, share of regions with n≥30</li><li>Integration, Financial resilience, Wellbeing, Local-area, Settlement security, Community vitality indices (0–100) with year-over-year deltas</li>
-<li>% could cover £500 · % overqualified · % lonely often · % planning to leave · % discrimination in last year</li>
-<li>City/region league table; cross-tab by tenure, status, age, income</li></ul></details>`;
+<li>Respondents, completion rate, share of regions with n≥30</li><li>Six indices (0–100) with year-over-year deltas</li>
+<li>% could cover £500 · % overqualified · % lonely often · % planning to leave · % discrimination last year</li>
+<li>Region / borough league table; cross-tabs by tenure, status, age, income, born-in</li></ul></details>`;
 // ---------- filters ----------
 function opts(vals,sel){return ['All',...vals].map(v=>`<option${v==sel?' selected':''}>${v}</option>`).join('')}
 el('filters').innerHTML=

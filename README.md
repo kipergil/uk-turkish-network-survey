@@ -30,7 +30,7 @@ npm install
 npm run directus:schema:apply           # lr_* koleksiyon/alan/ilişkileri kurar
 npm run directus:permissions:apply      # Public policy'ye lr_* read/create izinlerini ekler
 npm run directus:service-account:apply  # server/ için ayrı, lr_*'a scoped "LocalRater Service" token'ı üretir
-npm run directus:seed                   # 1 country, 1 edition, 23 kategori, 99 soru
+npm run directus:seed                   # 1 country, 1 edition, 23 kategori, 108 soru
 npx tsx directus/flows/recovery-email-flow.ts  # opsiyonel e-posta kurtarma linki için Directus Flow'u kurar
 npx tsx directus/flows/question-suggestion-flow.ts  # soru önerisi geldiğinde admini e-postayla bilgilendiren Flow'u kurar
 

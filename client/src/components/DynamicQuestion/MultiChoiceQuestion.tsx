@@ -4,14 +4,23 @@ import { useI18n } from '@/lib/i18n';
 import { localize } from '@shared/types';
 import type { QuestionInputProps } from './types';
 
+// "Hiçbiri / bilmiyorum / belirtmek istemiyorum" tipi seçenekler diğerleriyle birlikte seçilemez.
+const EXCLUSIVE_VALUES = new Set(['none', 'na', 'dk']);
+
 export function MultiChoiceQuestion({ question, value, onChange, id }: QuestionInputProps) {
   const { lang } = useI18n();
   const selected = new Set((value as string[] | undefined) ?? []);
 
   const toggle = (optValue: string, checked: boolean) => {
+    if (checked && EXCLUSIVE_VALUES.has(optValue)) {
+      onChange([optValue]);
+      return;
+    }
     const next = new Set(selected);
-    if (checked) next.add(optValue);
-    else next.delete(optValue);
+    if (checked) {
+      EXCLUSIVE_VALUES.forEach((v) => next.delete(v));
+      next.add(optValue);
+    } else next.delete(optValue);
     onChange(Array.from(next));
   };
 

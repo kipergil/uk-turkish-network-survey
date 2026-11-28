@@ -116,7 +116,7 @@ satırına ihtiyaç duymadan tüm `lr_*` koleksiyonlarına tam erişimi vardır.
 `directus/seed/localrater-seed.ts` — idempotent (slug/unique alanla upsert). Çalıştırınca:
 
 ```
-Seed complete: 1 country, 1 edition, 23 categories, 99 questions.
+Seed complete: 1 country, 1 edition, 23 categories, 108 questions.
 ```
 
 23 kategori: 19 CORE (`country_code = null`) + 4 UK-özel (`country_code = "UK"`):
@@ -163,7 +163,7 @@ cp .env.example .env   # DIRECTUS_URL + DIRECTUS_ADMIN_TOKEN doldur
 npm install
 npm run directus:schema:apply       # koleksiyon/alan/ilişkileri kurar (idempotent)
 npm run directus:permissions:apply  # Public policy'ye lr_* izinlerini ekler (idempotent)
-npm run directus:seed               # 1 country, 1 edition, 23 kategori, 99 soru (idempotent)
+npm run directus:seed               # 1 country, 1 edition, 23 kategori, 108 soru (idempotent)
 npx tsx directus/schema/group-folder.ts  # admin'de "Local Rater" klasörü altında grupla (idempotent)
 ```
 
