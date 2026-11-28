@@ -128,6 +128,14 @@ satırı ekle veya bir sorunun `status` alanını `hidden` yap. Ön yüz (TanSta
 `staleTime` + `refetchOnWindowFocus` + `invalidateQueries` ile) **build almadan**
 güncellenmelidir — bu, "sorular veri, kod değil" ilkesinin kanıtıdır.
 
+## Admin UI düzeni
+
+Tüm `lr_*` koleksiyonları, Directus admin'in Data Model/Content kenar çubuğunda
+**"Local Rater"** adlı bir klasörün (`directus/schema/group-folder.ts`, gerçek bir tabloya
+karşılık gelmeyen salt görsel bir `directus_collections` satırı) altında gruplanır —
+paylaşımlı instance'taki diğer uygulamaların koleksiyonları kendi gruplarında kalır,
+dokunulmaz.
+
 ## Scriptler
 
 ```bash
@@ -136,6 +144,7 @@ npm install
 npm run directus:schema:apply       # koleksiyon/alan/ilişkileri kurar (idempotent)
 npm run directus:permissions:apply  # Public policy'ye lr_* izinlerini ekler (idempotent)
 npm run directus:seed               # 1 country, 1 edition, 23 kategori, 99 soru (idempotent)
+npx tsx directus/schema/group-folder.ts  # admin'de "Local Rater" klasörü altında grupla (idempotent)
 ```
 
 ## Yeni ülke onboarding (gelecek)
