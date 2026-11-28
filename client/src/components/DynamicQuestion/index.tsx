@@ -53,8 +53,8 @@ export function DynamicQuestion({ question, value, onChange, error }: DynamicQue
   if (!Field) return null;
 
   return (
-    <fieldset className="group relative flex flex-col gap-2 rounded-lg border p-4">
-      <div className="absolute right-2 top-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+    <fieldset className="relative flex flex-col gap-2 rounded-lg border p-4">
+      <div className="absolute right-2 top-2 opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100">
         <SuggestQuestionDialog
           categoryId={question.category_id}
           editionId={question.edition_id}
@@ -74,7 +74,7 @@ export function DynamicQuestion({ question, value, onChange, error }: DynamicQue
           }
         />
       </div>
-      <legend className="flex flex-wrap items-center gap-2 px-1 text-sm font-medium">
+      <legend className="flex flex-wrap items-center gap-2 px-1 pr-8 text-sm font-medium">
         <Label htmlFor={id}>{localize(question, 'label', lang)}</Label>
         {question.is_required && (
           <Badge variant="outline" className="text-[10px]">
