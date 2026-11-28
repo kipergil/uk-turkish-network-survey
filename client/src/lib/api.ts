@@ -9,6 +9,7 @@ import type {
   StatsResponse,
   SubmissionStateResponse,
   SubscribeRequest,
+  SuggestQuestionRequest,
 } from '@shared/api-types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string) || '/api';
@@ -43,6 +44,9 @@ export const api = {
 
   subscribe: (body: SubscribeRequest) =>
     request<{ ok: true }>('/subscribers', { method: 'POST', body: JSON.stringify(body) }),
+
+  suggestQuestion: (body: SuggestQuestionRequest) =>
+    request<{ ok: true }>('/question-suggestions', { method: 'POST', body: JSON.stringify(body) }),
 
   stats: (editionId: string) => request<StatsResponse>(`/stats/${editionId}`),
 

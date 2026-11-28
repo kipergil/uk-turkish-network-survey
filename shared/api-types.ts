@@ -48,6 +48,13 @@ export interface CategoryAnswersResponse {
   answers: Record<string, unknown>;
 }
 
+export interface SuggestQuestionRequest {
+  categoryId: string;
+  editionId: string;
+  suggestionText: string;
+  contactEmail?: string;
+}
+
 export interface SubscribeRequest {
   editionId: string;
   email: string;

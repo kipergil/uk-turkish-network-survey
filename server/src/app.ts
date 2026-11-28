@@ -6,6 +6,7 @@ import { subscribersRouter } from './routes/subscribers.js';
 import { resultsRouter } from './routes/results.js';
 import { statsRouter } from './routes/stats.js';
 import { contentRouter } from './routes/content.js';
+import { questionSuggestionsRouter } from './routes/questionSuggestions.js';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use('/api/subscribers', subscribersRouter);
 app.use('/api/results', resultsRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/content', contentRouter);
+app.use('/api/question-suggestions', questionSuggestionsRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);

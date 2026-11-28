@@ -338,6 +338,26 @@ const COLLECTIONS: CollectionDef[] = [
     ],
     relations: [{ collection: col('recovery_emails'), field: 'submission_id', related_collection: col('submissions') }],
   },
+  {
+    name: 'question_suggestions',
+    icon: 'lightbulb',
+    note: 'LocalRater — kullanıcıların önerdiği yeni sorular (admin triage: status)',
+    primaryKey: uuidPk(),
+    fields: [
+      m2oUuid('category_id', { required: true }),
+      m2oUuid('edition_id', { required: true }),
+      str('category_name_tr'),
+      str('category_name_en'),
+      text('suggestion_text', 'Kullanıcının önerdiği soru metni'),
+      str('contact_email', { note: 'Opsiyonel — kullanıcı geri bildirim isterse' }),
+      str('status', { choices: ['new', 'reviewed', 'accepted', 'rejected'], default: 'new' }),
+      dateCreated('created_at'),
+    ],
+    relations: [
+      { collection: col('question_suggestions'), field: 'category_id', related_collection: col('categories') },
+      { collection: col('question_suggestions'), field: 'edition_id', related_collection: col('survey_editions') },
+    ],
+  },
 ];
 
 // ----------------------------------------------------------------------------

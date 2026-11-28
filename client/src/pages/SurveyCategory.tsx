@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LoadingState, ErrorState, EmptyState } from '@/components/StateViews';
 import { DynamicQuestion } from '@/components/DynamicQuestion';
+import { SuggestQuestionDialog } from '@/components/SuggestQuestionDialog';
 import { useCategories, useCategoryBySlug, useOpenEdition, useQuestions } from '@/hooks/useSurveyData';
 import { useCategoryAnswers, useSaveCategoryAnswers, useSubmission } from '@/hooks/useSubmission';
 import { useI18n } from '@/lib/i18n';
@@ -74,11 +75,14 @@ export default function SurveyCategory() {
         </Link>
       </Button>
 
-      <div>
-        <h1 className="text-2xl font-bold">{localize(category, 'name', lang)}</h1>
-        {localize(category, 'description', lang) && (
-          <p className="text-muted-foreground">{localize(category, 'description', lang)}</p>
-        )}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">{localize(category, 'name', lang)}</h1>
+          {localize(category, 'description', lang) && (
+            <p className="text-muted-foreground">{localize(category, 'description', lang)}</p>
+          )}
+        </div>
+        {edition && <SuggestQuestionDialog categoryId={category.id} editionId={edition.id} />}
       </div>
 
       {visibleQuestions.length === 0 && <EmptyState />}

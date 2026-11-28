@@ -32,6 +32,7 @@ npm run directus:permissions:apply      # Public policy'ye lr_* read/create izin
 npm run directus:service-account:apply  # server/ için ayrı, lr_*'a scoped "LocalRater Service" token'ı üretir
 npm run directus:seed                   # 1 country, 1 edition, 23 kategori, 99 soru
 npx tsx directus/flows/recovery-email-flow.ts  # opsiyonel e-posta kurtarma linki için Directus Flow'u kurar
+npx tsx directus/flows/question-suggestion-flow.ts  # soru önerisi geldiğinde admini e-postayla bilgilendiren Flow'u kurar
 
 npm run dev   # server (:8787) + client (:5173) birlikte, Vite client'tan /api'ye proxy yapar
 ```
@@ -122,6 +123,15 @@ ile kurulan bir Directus Flow'u (Directus'un kendi SMTP'si, `mail` operasyonu) t
 resume linkini e-postalar. **Trade-off:** kod-tabanlı kurtarma tamamen anonim kalırken,
 e-posta yolu `{email, submission_id}` eşleşmesini DB'de yaratır — UI'da bu net şekilde
 "daha az anonim" olarak etiketlenmiştir. Detaylar: `directus/data-model.md`.
+
+## Soru önerileri
+
+Her kategori sayfasında bir **"Soru öner"** butonu var — kullanıcı o kategoriye eklenmesini
+istediği bir soruyu (ve opsiyonel olarak geri bildirim için e-postasını) yazıp gönderebilir.
+`POST /api/question-suggestions` bunu `lr_question_suggestions`'a yazar
+(kategori adı denormalize edilir) ve bu, `directus/flows/question-suggestion-flow.ts` ile
+kurulan bir Directus Flow'u tetikleyerek admini (`ADMIN_NOTIFY_EMAIL`) e-postayla bilgilendirir.
+Admin triage'i Directus admin'de `status` alanıyla yapılır (new/reviewed/accepted/rejected).
 
 ## Sonuç dashboard'u
 
