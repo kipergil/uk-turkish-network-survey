@@ -72,6 +72,10 @@ const dict = {
     'suggestQuestion.sending': 'Gönderiliyor…',
     'suggestQuestion.success': 'Teşekkürler! Öneriniz iletildi.',
     'suggestQuestion.error': 'Gönderilemedi, lütfen tekrar deneyin.',
+    'suggestChange.button': 'Bu soruda değişiklik öner',
+    'suggestChange.title': 'Bu soru için değişiklik önerin',
+    'suggestChange.explain': 'Bu sorunun metninde, seçeneklerinde veya tipinde değiştirilmesini istediğiniz bir şey mi var? Bize yazın.',
+    'suggestChange.placeholder': 'Örn: "Seçeneklere \'Diğer\' eklenebilir mi?" ya da "Bu soru kafa karıştırıcı, şöyle değiştirilebilir mi?"',
   },
   en: {
     'app.title': 'LocalRater',
@@ -141,6 +145,10 @@ const dict = {
     'suggestQuestion.sending': 'Sending…',
     'suggestQuestion.success': 'Thanks! Your suggestion has been sent.',
     'suggestQuestion.error': 'Could not send it, please try again.',
+    'suggestChange.button': 'Suggest a change to this question',
+    'suggestChange.title': 'Suggest a change to this question',
+    'suggestChange.explain': 'Is there something about this question’s wording, options, or type you’d change? Let us know.',
+    'suggestChange.placeholder': 'E.g. "Could you add an ‘Other’ option?" or "This question is confusing, maybe reword it like..."',
   },
 } as const;
 

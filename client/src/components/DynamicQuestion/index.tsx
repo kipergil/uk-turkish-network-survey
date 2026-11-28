@@ -1,6 +1,9 @@
 import type * as React from 'react';
+import { Pencil } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { SuggestQuestionDialog } from '@/components/SuggestQuestionDialog';
 import { useI18n } from '@/lib/i18n';
 import { localize } from '@shared/types';
 import type { Question, QuestionType } from '@shared/types';
@@ -50,7 +53,27 @@ export function DynamicQuestion({ question, value, onChange, error }: DynamicQue
   if (!Field) return null;
 
   return (
-    <fieldset className="flex flex-col gap-2 rounded-lg border p-4">
+    <fieldset className="group relative flex flex-col gap-2 rounded-lg border p-4">
+      <div className="absolute right-2 top-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <SuggestQuestionDialog
+          categoryId={question.category_id}
+          editionId={question.edition_id}
+          questionId={question.id}
+          questionLabel={localize(question, 'label', lang)}
+          trigger={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label={t('suggestChange.button')}
+              title={t('suggestChange.button')}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+          }
+        />
+      </div>
       <legend className="flex flex-wrap items-center gap-2 px-1 text-sm font-medium">
         <Label htmlFor={id}>{localize(question, 'label', lang)}</Label>
         {question.is_required && (

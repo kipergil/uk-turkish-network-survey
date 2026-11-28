@@ -126,12 +126,16 @@ e-posta yolu `{email, submission_id}` eşleşmesini DB'de yaratır — UI'da bu 
 
 ## Soru önerileri
 
-Her kategori sayfasında bir **"Soru öner"** butonu var — kullanıcı o kategoriye eklenmesini
-istediği bir soruyu (ve opsiyonel olarak geri bildirim için e-postasını) yazıp gönderebilir.
-`POST /api/question-suggestions` bunu `lr_question_suggestions`'a yazar
-(kategori adı denormalize edilir) ve bu, `directus/flows/question-suggestion-flow.ts` ile
-kurulan bir Directus Flow'u tetikleyerek admini (`ADMIN_NOTIFY_EMAIL`) e-postayla bilgilendirir.
-Admin triage'i Directus admin'de `status` alanıyla yapılır (new/reviewed/accepted/rejected).
+Her kategori sayfasında bir **"Soru öner"** butonu var, ve her tek sorunun üzerine
+gelindiğinde (hover) o sorunun köşesinde subtle bir kalem ikonu belirir — **"bu soruda
+değişiklik öner"**. Kullanıcı yeni bir soru fikrini ya da mevcut bir sorudaki/seçeneklerdeki
+bir değişikliği (ve opsiyonel olarak geri bildirim için e-postasını) yazıp gönderebilir.
+`POST /api/question-suggestions` bunu `lr_question_suggestions`'a yazar — `questionId`
+gönderilmişse `kind=amend_question` + soru etiketi denormalize edilir, gönderilmemişse
+`kind=new_question` (kategori adı her zaman denormalize edilir). Bu,
+`directus/flows/question-suggestion-flow.ts` ile kurulan bir Directus Flow'u tetikleyerek
+admini (`ADMIN_NOTIFY_EMAIL`) e-postayla bilgilendirir. Admin triage'i Directus admin'de
+`status` alanıyla yapılır (new/reviewed/accepted/rejected).
 
 ## Sonuç dashboard'u
 

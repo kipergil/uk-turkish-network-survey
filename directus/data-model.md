@@ -26,7 +26,7 @@ Mimari çok-ülkeli baştan hazır: `country_code = null` → CORE (tüm ülkele
 | `lr_subscribers` | `id` (uuid) | edition_id(FK), email, created_at | edition_id → lr_survey_editions.id (cevaplarla **İLİŞKİLENDİRİLMEZ**) |
 | `lr_recovery_codes` | `id` (uuid) | submission_id(FK, unique), code(unique), created_at | submission_id → lr_submissions.id — PII yok |
 | `lr_recovery_emails` | `id` (uuid) | submission_id(FK), code, email, created_at | submission_id → lr_submissions.id — bir Directus Flow bunu dinler |
-| `lr_question_suggestions` | `id` (uuid) | category_id(FK), edition_id(FK), category_name_tr/en (denormalize), suggestion_text, contact_email (opsiyonel), status(new\|reviewed\|accepted\|rejected), created_at | category_id → lr_categories.id; edition_id → lr_survey_editions.id — bir Directus Flow admini e-postayla bilgilendirir |
+| `lr_question_suggestions` | `id` (uuid) | kind(new_question\|amend_question), category_id(FK), edition_id(FK), question_id(FK, opsiyonel), category_name_tr/en + question_label_tr/en (denormalize), suggestion_text, contact_email (opsiyonel), status(new\|reviewed\|accepted\|rejected), created_at | category_id → lr_categories.id; edition_id → lr_survey_editions.id; question_id → lr_questions.id — bir Directus Flow admini e-postayla bilgilendirir |
 
 **Kritik kural:** `lr_questions.category_id` NOT NULL — kategorisiz soru olamaz.
 `status = active | hidden` (`lr_categories`, `lr_questions`) ile yayına alınır/çıkarılır;
@@ -131,15 +131,22 @@ güncellenmelidir — bu, "sorular veri, kod değil" ilkesinin kanıtıdır.
 
 ## Soru önerileri
 
-Her kategori sayfasında bir "Soru öner" butonu vardır. `POST /api/question-suggestions`
-(`{categoryId, editionId, suggestionText, contactEmail?}`) kategori adını (name_tr/en)
-`lr_question_suggestions`'a denormalize ederek yazar — admin, Directus'ta ham ilişkiyi
-açmadan hangi kategoriyle ilgili olduğunu görür. Bu satırın oluşturulması,
-`directus/flows/question-suggestion-flow.ts` ile kurulan bir Directus Flow'u tetikler ve
-admini (`ADMIN_NOTIFY_EMAIL`, varsayılan proje sahibinin e-postası) e-postayla bilgilendirir.
-Admin, Directus admin'de `lr_question_suggestions` üzerinde `status` alanıyla triage yapar
-(new → reviewed/accepted/rejected). Tamamen anonim: `contact_email` opsiyoneldir ve hiçbir
-submission/answer ile ilişkilendirilmez.
+Her kategori sayfasında bir "Soru öner" butonu vardır. Ayrıca her **tek soru**nun üzerine
+gelindiğinde (hover) o sorunun köşesinde subtle bir kalem ikonu belirir — "bu soruda
+değişiklik öner". İkisi de aynı uç noktayı kullanır: `POST /api/question-suggestions`
+(`{categoryId, editionId, suggestionText, contactEmail?, questionId?}`). `questionId`
+gönderilirse (soru-bazlı buton), server bu soruyu okur, `kind` alanını `amend_question`
+yapar ve `question_label_tr/en`'i denormalize eder; gönderilmezse (kategori-bazlı buton)
+`kind = new_question`'dır. `kind` her zaman server'da belirlenir, client'tan güvenilmez.
+Kategori adı (name_tr/en) de her zaman denormalize edilir — admin, Directus'ta ham
+ilişkileri açmadan hem hangi kategoriyle hem (varsa) hangi soruyla ilgili olduğunu görür.
+
+Bu satırın oluşturulması, `directus/flows/question-suggestion-flow.ts` ile kurulan bir
+Directus Flow'u tetikler ve admini (`ADMIN_NOTIFY_EMAIL`, varsayılan proje sahibinin
+e-postası) e-postayla bilgilendirir — e-posta hem türü (`kind`) hem (varsa) ilgili soruyu
+gösterir. Admin, Directus admin'de `lr_question_suggestions` üzerinde `status` alanıyla
+triage yapar (new → reviewed/accepted/rejected). Tamamen anonim: `contact_email`
+opsiyoneldir ve hiçbir submission/answer ile ilişkilendirilmez.
 
 ## Admin UI düzeni
 

@@ -119,10 +119,10 @@ const dateUpdated = (field = 'updated_at'): FieldDef => ({
 });
 
 /** FK field pointing at a uuid PK collection */
-const m2oUuid = (field: string, opts: { required?: boolean } = {}): FieldDef => ({
+const m2oUuid = (field: string, opts: { required?: boolean; note?: string } = {}): FieldDef => ({
   field,
   type: 'uuid',
-  meta: { interface: 'select-dropdown-m2o', special: ['m2o'], required: opts.required ?? false },
+  meta: { interface: 'select-dropdown-m2o', special: ['m2o'], required: opts.required ?? false, note: opts.note ?? null },
   schema: { is_nullable: !(opts.required ?? false) },
 });
 
@@ -341,14 +341,18 @@ const COLLECTIONS: CollectionDef[] = [
   {
     name: 'question_suggestions',
     icon: 'lightbulb',
-    note: 'LocalRater — kullanıcıların önerdiği yeni sorular (admin triage: status)',
+    note: 'LocalRater — yeni soru önerileri ve mevcut sorularda değişiklik önerileri (admin triage: status)',
     primaryKey: uuidPk(),
     fields: [
+      str('kind', { required: true, choices: ['new_question', 'amend_question'], default: 'new_question' }),
       m2oUuid('category_id', { required: true }),
       m2oUuid('edition_id', { required: true }),
+      m2oUuid('question_id', { note: 'Yalnızca kind=amend_question iken dolu — değişiklik önerilen mevcut soru' }),
       str('category_name_tr'),
       str('category_name_en'),
-      text('suggestion_text', 'Kullanıcının önerdiği soru metni'),
+      str('question_label_tr'),
+      str('question_label_en'),
+      text('suggestion_text', 'Kullanıcının önerdiği soru/değişiklik metni'),
       str('contact_email', { note: 'Opsiyonel — kullanıcı geri bildirim isterse' }),
       str('status', { choices: ['new', 'reviewed', 'accepted', 'rejected'], default: 'new' }),
       dateCreated('created_at'),
@@ -356,6 +360,7 @@ const COLLECTIONS: CollectionDef[] = [
     relations: [
       { collection: col('question_suggestions'), field: 'category_id', related_collection: col('categories') },
       { collection: col('question_suggestions'), field: 'edition_id', related_collection: col('survey_editions') },
+      { collection: col('question_suggestions'), field: 'question_id', related_collection: col('questions') },
     ],
   },
 ];

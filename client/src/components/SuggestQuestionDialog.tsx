@@ -12,8 +12,27 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 
-export function SuggestQuestionDialog({ categoryId, editionId }: { categoryId: string; editionId: string }) {
+interface SuggestQuestionDialogProps {
+  categoryId: string;
+  editionId: string;
+  /** Present -> this is an amendment to an existing question rather than a
+   *  brand-new question suggestion for the category. */
+  questionId?: string;
+  questionLabel?: string;
+  /** Custom trigger element (e.g. a subtle per-question icon button).
+   *  Defaults to the full "Suggest a question" button used on category pages. */
+  trigger?: React.ReactNode;
+}
+
+export function SuggestQuestionDialog({
+  categoryId,
+  editionId,
+  questionId,
+  questionLabel,
+  trigger,
+}: SuggestQuestionDialogProps) {
   const { t } = useI18n();
+  const isAmend = !!questionId;
   const [open, setOpen] = React.useState(false);
   const [suggestionText, setSuggestionText] = React.useState('');
   const [contactEmail, setContactEmail] = React.useState('');
@@ -23,6 +42,7 @@ export function SuggestQuestionDialog({ categoryId, editionId }: { categoryId: s
       api.suggestQuestion({
         categoryId,
         editionId,
+        questionId,
         suggestionText: suggestionText.trim(),
         contactEmail: contactEmail.trim() || undefined,
       }),
@@ -46,21 +66,26 @@ export function SuggestQuestionDialog({ categoryId, editionId }: { categoryId: s
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          <Lightbulb className="mr-2 h-4 w-4" />
-          {t('suggestQuestion.button')}
-        </Button>
+        {trigger ?? (
+          <Button type="button" variant="outline" size="sm">
+            <Lightbulb className="mr-2 h-4 w-4" />
+            {t('suggestQuestion.button')}
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('suggestQuestion.title')}</DialogTitle>
-          <DialogDescription>{t('suggestQuestion.explain')}</DialogDescription>
+          <DialogTitle>{isAmend ? t('suggestChange.title') : t('suggestQuestion.title')}</DialogTitle>
+          <DialogDescription>{isAmend ? t('suggestChange.explain') : t('suggestQuestion.explain')}</DialogDescription>
         </DialogHeader>
+        {isAmend && questionLabel && (
+          <p className="-mt-2 rounded-md bg-muted px-3 py-2 text-sm font-medium">{questionLabel}</p>
+        )}
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Textarea
             value={suggestionText}
             onChange={(e) => setSuggestionText(e.target.value)}
-            placeholder={t('suggestQuestion.placeholder')}
+            placeholder={isAmend ? t('suggestChange.placeholder') : t('suggestQuestion.placeholder')}
             maxLength={1000}
             autoFocus
             required

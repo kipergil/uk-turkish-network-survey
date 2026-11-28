@@ -53,6 +53,10 @@ export interface SuggestQuestionRequest {
   editionId: string;
   suggestionText: string;
   contactEmail?: string;
+  /** When present, this is an amendment to an existing question rather than
+   *  a brand-new question suggestion — the server looks it up and denormalizes
+   *  its label; `kind` is always derived server-side, never trusted from the client. */
+  questionId?: string;
 }
 
 export interface SubscribeRequest {
